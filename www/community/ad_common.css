@@ -1,0 +1,109 @@
+@charset "utf-8";
+/* CSS Document */
+
+/* input */
+.dInput{font-size:12px;height: 23px;line-height: 20px;border:1px solid #d8d8d8;padding:0 5px 0px 5px;background: #FFF;}
+.dInputr{rfont-size:12px;height: 24px;line-height: 20px;border:1px solid #d8d8d8;padding:0 5px 0px 5px;background: #FFF;margin-right:15px;}
+.dSelect{font-size:12px;height: 25px;border:1px solid #d8d8d8;color: #666;background: #FFF;padding:3px;}
+.dSelectAd{font-size:14px;height: 30px;line-height: 30px;border:1px solid #FF9900;padding:0 5px 0px 5px;background: #FFF;color:#000000;text-align: center;font-weight:bold;}
+
+/* 공통 */
+.h3S1{background: url(../img/blet_0.gif) 2px 9px no-repeat;margin-bottom:7px;color: #41454e;padding: 8px 0 5px 12px;font-size:16px;font-weight:bold;letter-spacing:-1px;position:relative;color:#222;position:relative;}
+.h3S1 .stxt{font-size:13px;color:#777;padding-left:10px;font-weight:normal;}
+.h3S1 .search{font-size:13px;color:#777;padding-left:10px;font-weight:normal;position:absolute;right:0;top:2px;}
+
+/* 테이블스타일 1 */
+.neopn{position:absolute;right:10px;top:10px;}
+
+.tableStyle1{border-top: 1px solid #838383;}
+.tableStyle1 table{width: 100%;margin-bottom: 15px;}
+.tableStyle1 table thead td, .tableStyle1 table thead  th{height: 33px;font-weight: bold;color: #4b4b4b;text-align: center;padding-top: 3px;background:#f9f9f9 url(../img/theadbg.gif) left bottom repeat-x;border-bottom:1px solid #ddd;border-left:1px solid #ddd;vertical-align:middle;}
+.tableStyle1 table thead td{border-left:1px solid #ddd;border-right:1px solid #ddd;}
+.tableStyle1 table tbody td, .tableStyle1 table tbody  th{height: 33px;text-align: center;border-left:1px solid #e1e1e1;border-bottom:1px solid #e1e1e1;border-right:1px solid #e1e1e1;vertical-align:middle;background:#FFF;font-weight:normal;}
+.tableStyle1 table tfoot td, .tableStyle1 table tfoot  th{height: 33px;font-weight: bold;color: #4b4b4b;text-align: center;padding-top: 1px;background:#f6f6f6;border-left:1px solid #e1e1e1;border-bottom:1px solid #e1e1e1;border-top:1px solid #e1e1e1;vertical-align:middle;}
+.tableStyle1 table tfoot td, .tableStyle1 table tfoot  td{border-right:1px solid #e1e1e1;}
+.tableStyle1 .bgS1{background:#f7f7f7;}
+.tableStyle1 .graph{background:url(../img/icon_graph.gif);height:14px;}
+.tableStyle1 .a_Left{text-align:left;padding:1px 5px 0 5px;}
+.tableStyle1 .a_Right{text-align:right;padding:0 5px;}
+.tableStyle1 input{margin-top:0;}
+.td_wblue{background:#d7feff;}
+.tableStyle1 table .prod_info{background:#f6f6f6;padding:10px 10px 8px 10px;text-align:left;font-weight:normal;line-height:180%;}
+.tableStyle1 h3{height: 32px;line-height: 32px;background:#f9f9f9 url(../img/theadbg.gif) left bottom repeat-x;border-bottom:1px solid #ddd;border-left:1px solid #ddd;border-right:1px solid #ddd;font-weight: bold;color: #4b4b4b;font-size:14px;text-align:center;}
+
+/* 테이블스타일 2 */
+.tableStyle2 {border-top: 1px solid #838383;}
+.tableStyle2 table{width: 100%;margin-bottom: 15px;line-height:200%;}
+.tableStyle2 table thead td, .tableStyle2 table thead  th{height: 30px;font-weight: bold;color: #4b4b4b;text-align: center;padding-top: 3px;background:#f9f9f9 url(../img/theadbg.gif) left bottom repeat-x;border-bottom:1px solid #ddd;border-left:1px solid #ddd;vertical-align:middle;}
+.tableStyle2 table thead td{border-left:1px solid #ddd;border-right:1px solid #ddd;}
+.tableStyle2 table tbody th{border-bottom: 1px solid #e1e1e1;border-left: 1px solid #e1e1e1;border-right: 1px solid #e1e1e1;background: #f3f3f3;padding:10px 13px 7px 13px;color:#4b4b4b;vertical-align:middle;font-weight:bold;line-height:140%;text-align:left;}
+.tableStyle2 table tbody td{border-bottom: 1px solid #e1e1e1;border-right: 1px solid #e1e1e1;padding: 10px 13px 7px 13px;vertical-align:middle;background:#FFF;line-height:150%;}
+.tableStyle2 table tfoot td, .tableStyle2 table tfoot  th{height: 30px;font-weight: bold;color: #4b4b4b;text-align: center;padding-top: 1px;background:#f6f6f6;border-left:1px solid #e1e1e1;border-bottom:1px solid #e1e1e1;border-top:1px solid #e1e1e1;vertical-align:middle;}
+.tableStyle2 table tfoot td, .tableStyle2 table tfoot  td{border-right:1px solid #e1e1e1;}
+.tableStyle2 input, .tableStyle2 select, .tableStyle2 textarea{margin-top:-2px;}
+.tableStyle2 table tbody td.a_Center{text-align:center;}
+.tableStyle2 .a_Left{text-align:left;padding:1px 5px 0 5px;}
+.tableStyle2 .a_Right{text-align:right;padding:0 5px;}
+
+/* 테이블스타일 3 */
+.tableStyle3 {border-top: 1px solid #3b4b7c;margin-bottom: 5px;}
+.tableStyle3 table{width: 100%;margin-bottom: 15px;}
+.tableStyle3 table th{border-bottom: 1px solid #d2d6e2;border-left: 1px solid #d2d6e2;border-right: 1px solid #d2d6e2;background: #edf1f7;padding: 9px 10px 7px 15px;color:#3b4b7c;}
+.tableStyle3 table td{border-bottom: 1px solid #d2d6e2;border-right: 1px solid #d2d6e2;padding: 8px 2px 6px 10px;position:relative;}
+.tableStyle3 table td .b_search{position:absolute;right:10px;bottom:6px;}
+.tableStyle3 input, .tableStyle3 select, .tableStyle3 textarea{margin-top:-2px;}
+
+/* 테이블스타일 4 */
+.tableStyle4 {border-top: 1px solid #838383;margin-bottom: 5px;}
+.tableStyle4 table{width: 100%;margin-bottom: 15px;line-height:200%;}
+.tableStyle4 table thead th, .tableStyle4 table thead td{border-top: 1px solid #e1e1e1;text-align:center;font-weight:bold;}
+.tableStyle4 table thead td{border-right: 1px solid #e1e1e1;background: #f3f3f3;}
+.tableStyle4 table tbody th{border-bottom: 1px solid #e1e1e1;border-left: 1px solid #e1e1e1;border-right: 1px solid #e1e1e1;background: #f3f3f3;padding: 5px 10px 3px 10pxcolor:#4b4b4b;vertical-align:middle;}
+.tableStyle4 table tbody td{border-bottom: 1px solid #e1e1e1;border-right: 1px solid #e1e1e1;padding: 5px 10px 3px 10px;vertical-align:middle;}
+.tableStyle4 table tbody td .b_search{position:absolute;right:10px;bottom:6px;}
+.tableStyle4 .a_Left{text-align:left;}
+.tableStyle4 .a_Right{text-align:right;}
+
+/* 테이블스타일 5 */
+.tableStyle5 {border-top: 1px solid #FFFFFF;margin-bottom: 5px;}
+.tableStyle5 table{width: 100%;margin-bottom: 15px;line-height:200%;}
+.tableStyle5 table thead th, .tableStyle5 table thead td{border-top: 1px solid #FFFFFF;text-align:center;font-weight:bold;}
+.tableStyle5 table thead td{border-right: 1px solid #FFFFFF;background: #FFFFFF;}
+.tableStyle5 table tbody th{border-bottom: 1px solid #FFFFFF;border-left: 1px solid #FFFFFF;border-right: 1px solid #e1e1e1;background: #FFFFFF;padding: 5px 10px 3px 10pxcolor:#FFFFFF;vertical-align:middle;}
+.tableStyle5 table tbody td{border-bottom: 1px solid #FFFFFF;border-right: 1px solid #FFFFFF;padding: 5px 10px 3px 10px;vertical-align:middle;}
+.tableStyle5 table tbody td .b_search{position:absolute;right:10px;bottom:6px;}
+.tableStyle5 .a_Left{text-align:left;}
+.tableStyle5 .a_Right{text-align:right;}
+
+/* 텝 */
+.tabS1 {border-bottom:2px solid #56759f;margin-bottom:12px;}
+.tabS1 li{float:left;display: inline-block;.display: inline;zoom: 1;height:30px;}
+.tabS1 a{display:inline-block;padding: 0 20px;height:30px;line-height:34px;font-weight:bold;color:#4b4b4b;}
+.tabS1 a:hover{text-decoration:none;}
+.tabS1 .menu {background: url(../img/tab_bg_le.gif) left top no-repeat;}
+.tabS1 .menu a {background: url(../img/tab_bg_ri.gif) right top no-repeat;}
+.tabS1 .menu a:hover{color:#FFF;background: url(../img/tab_bg_on_le.gif) left top no-repeat;}
+.tabS1 .menu_ri a {display:inline-block;background: url(../img/tab_bg_ri2.gif) right top no-repeat;}
+.tabS1 .menu_on{color:#FFF;display:inline-block;background: url(../img/tab_bg_on_le.gif) left top no-repeat;}
+.tabS1 .menu_on a{color:#FFF;display:inline-block;background: url(../img/tab_bg_on_ri.gif) right top no-repeat;}
+
+/** 페이징 **/
+#paging_area{position:relative;margin-bottom:30px;}
+#paging_area table{margin: 0 auto;}
+#paging_area table td{padding: 0 5px;}
+#paging_area .paging{padding: 0 5px;.padding: 0 9px;text-align:center;}
+#paging_area .paging a{width:22px;height:22px;line-height:22px;display:inline-block;border: 1px solid #ddd;}
+#paging_area .paging a:hover{border: 1px solid #666;background:#666;color:#fff;text-decoration:none;}
+#paging_area a.pg_on{background:#666;border: 1px solid #666;color:#fff;}
+#paging_area .btn_write{position:absolute;right:0;top:0;}
+
+/* 검색박스 */
+#search_box{border: 1px solid #e7e7e7;background: #f4f4f4;padding:5px;margin-bottom:15px;position:relative;}
+#search_box .tablebox{background: #FFF;padding: 10px;position:relative;}
+#search_box .tablebox .search_results{position:absolute;right:20px;top:15px;font-size:15px;color:#222;font-weight:bold;}
+
+.page_no_box_wrap{ clear:both; float:left; width:100%; margin:20px 0; text-align:center}
+.page_no_wrap{ /*clear:both; width:auto; margin:0 auto; width:300px;*/clear:both;  margin:0 auto; text-align:center; display:inline-block}
+.page_no_wrap li{ /*display:inline-block;*/float:left; width:30px; height:30px; line-height:28px; text-align:center; color:#333 !important; margin:2px 1px; display: inline-block }
+.page_no_wrap .Item_Font { font-size:14px; font-weight:500;}
+.page_no_wrap .Button_Over{ width:100%; color:#fff !important;  font-weight:800; background:#2f7dce; }

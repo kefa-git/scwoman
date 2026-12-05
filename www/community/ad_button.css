@@ -1,0 +1,44 @@
+.btnCenter{text-align:center;}
+.btnLeft{text-align:left;}
+.btnRight{text-align:right;}
+
+.btnS1{font-family:"Nanum Gothic";width:100px;text-align:center;border-left: 1px solid #c92835;border-top: 1px solid #c92835;border-right: 1px solid #b61e27;border-bottom: 1px solid #b61e27;padding:10px 0 10px 0;color: #FFF;font-size:12px;background: #56759f url(../img/btn_bg1.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+.btnS1_1{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #2dab0f;border-top: 1px solid #2dab0f;border-right: 1px solid #2dab0f;border-bottom: 1px solid #2dab0f;padding:7px 25px 8px 25px;color: #FFF;font-size:12px;background: #2dab0f url(../img/btn_bg1.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+.btnS1_2{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #2dab0f;border-top: 1px solid #2dab0f;border-right: 1px solid #2dab0f;border-bottom: 1px solid #2dab0f;padding:4px 10px 5px 10px;color: #FFF;font-size:12px;background:#56759f url(../img/btn_bg1.gif) center bottom repeat-x;cursor:pointer;}
+.btnS1_3{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #2dab0f;border-top: 1px solid #2dab0f;border-right: 1px solid #2dab0f;border-bottom: 1px solid #2dab0f;padding:2px 8px 3px 8px;color: #FFF;font-size:12px;background:#2dab0f url(../img/btn_bg1.gif) center bottom repeat-x;cursor:pointer;}
+.btnS1_4{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #727272;border-top: 1px solid #727272;border-right: 1px solid #727272;border-bottom: 1px solid #727272;padding:7px 25px 8px 25px;color: #FFF;font-size:12px;background: #979797 url(../img/btn_bg1.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+
+
+.btnS2{font-family:"Nanum Gothic";width:100px;text-align:center;border-left: 1px solid #8d8d8d;border-top: 1px solid #8d8d8d;border-right: 1px solid #515151;border-bottom: 1px solid #515151;padding:10px 0 10px 0;color: #FFF;font-size:12px;background: #a4a4a4 url(../img/btn_bg2.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+.btnS2_2{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #8d8d8d;border-top: 1px solid #8d8d8d;border-right: 1px solid #515151;border-bottom: 1px solid #515151;padding:4px 10px 5px 10px;color: #FFF;font-size:12px;background:#a4a4a4 url(../img/btn_bg2.gif) center top repeat-x;cursor:pointer;}
+.btnS2_3{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #8d8d8d;border-top: 1px solid #8d8d8d;border-right: 1px solid #515151;border-bottom: 1px solid #515151;padding:2px 8px 3px 8px;color: #FFF;font-size:12px;background:#a4a4a4 url(../img/btn_bg2.gif) center top repeat-x;cursor:pointer;}
+
+.btnS3{font-family:"Nanum Gothic";width:100px;text-align:center;border-left: 1px solid #909090;border-top: 1px solid #909090;border-right: 1px solid #393939;border-bottom: 1px solid #393939;padding:10px 0 10px 0;color: #FFF;font-size:12px;background: #49505a url(../img/btn_bg3.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+.btnS3_1{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #909090;border-top: 1px solid #909090;border-right: 1px solid #393939;border-bottom: 1px solid #393939;padding:7px 25px 8px 25px;color: #FFF;font-size:12px;background: #49505a url(../img/btn_bg3.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+.btnS3_2{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #909090;border-top: 1px solid #909090;border-right: 1px solid #393939;border-bottom: 1px solid #393939;padding:4px 10px 5px 10px;color: #FFF;font-size:12px;background:#49505a url(../img/btn_bg3.gif) center bottom repeat-x;cursor:pointer;}
+
+.btnS4_1{font-family:"Nanum Gothic";width:100px;text-align:center;border-left: 1px solid #d8d8d8;border-top: 1px solid #d8d8d8;border-right: 1px solid #8d8d8d;border-bottom: 1px solid #8d8d8d;padding:10px 0 10px 0;color: #494949;font-size:12px;background: #FFF url(../img/btn_bg4.gif) center bottom repeat-x;margin: 0 2px;cursor:pointer;}
+.btnS4_2{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #d8d8d8;border-top: 1px solid #d8d8d8;border-right: 1px solid #8d8d8d;border-bottom: 1px solid #8d8d8d;padding:4px 10px 5px 10px;color: #494949;font-size:12px;background:url(../img/btn_bg4.gif) center bottom repeat-x;cursor:pointer;}
+.btnS4_2:hover{text-decoration:none;}
+.btnS4_3{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #d8d8d8;border-top: 1px solid #d8d8d8;border-right: 1px solid #8d8d8d;border-bottom: 1px solid #8d8d8d;padding:2px 8px 3px 8px;color: #494949;font-size:12px;background:url(../img/btn_bg4.gif) center bottom repeat-x;cursor:pointer;}
+.btnS4_4{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #d8d8d8;border-top: 1px solid #d8d8d8;border-right: 1px solid #8d8d8d;border-bottom: 1px solid #8d8d8d;padding:0 8px 0 8px;color: #494949;font-size:12px;background:url(../img/btn_bg4.gif) center bottom repeat-x;cursor:pointer;}
+
+.btnS5_1{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #666;cursor:pointer;border-radius: 2px;}
+.btnS4{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #d8d8d8;border-top: 1px solid #d8d8d8;border-right: 1px solid #8d8d8d;border-bottom: 1px solid #8d8d8d;padding:4px 10px 5px 26px;color: #494949;font-size:12px;cursor:pointer;}
+
+.btnS5_2{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #4a9a1e;border-top: 1px solid #4a9a1e;border-right: 1px solid #276506;border-bottom: 1px solid #276506;padding:4px 10px 5px 10px;color: #FFF;font-size:12px;background:#7ebb5c url(../img/btn_bg5.gif) center top repeat-x;cursor:pointer;}
+.btnS5_3{height:21px;font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #4a9a1e;border-top: 1px solid #4a9a1e;border-right: 1px solid #276506;border-bottom: 1px solid #276506;padding:2px 8px 3px 8px;color: #FFF;font-size:12px;background: #7ebb5c url(../img/btn_bg5.gif) center bottom repeat-x;margin: -1px 1px 0 1px;cursor:pointer;}
+
+.label_blog{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #999;cursor:pointer;border-radius: 2px;}
+.label_bloglink{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #2db400;cursor:pointer;border-radius: 2px;}
+.label_linkgo{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #2db400;cursor:pointer;border-radius: 2px;}
+.label_s1{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #e55143;cursor:pointer;border-radius: 2px;}
+.label_s2{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #ae5bd1;cursor:pointer;border-radius: 2px;}
+.label_s3{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #318cc3;cursor:pointer;border-radius: 2px;}
+.label_s4{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #2ac569;cursor:pointer;border-radius: 2px;}
+.label_s5{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #a6c52a;cursor:pointer;border-radius: 2px;}
+.label_s6{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #f8b447;cursor:pointer;border-radius: 2px;}
+.label_s7{font-family:"Nanum Gothic";text-align:center;padding:3px 5px 3px 5px;color: #FFF;font-size:11px;background: #AFAFAF;cursor:pointer;border-radius: 2px;}
+
+.btn_calendar{width:26px;height:25px;background:url(../img/icon_calendar.gif) left top no-repeat;cursor:pointer;vertical-align:middle;}
+

@@ -1,0 +1,30 @@
+     <style>
+		.bxslider #sl_1 { background-image:url('/nData/banner/1_20250603140246.png'); background-repeat:no-repeat; background-position:center top; }
+		.bxslider #sl_2 { background-image:url('/nData/banner/1_20250603140022.png'); background-repeat:no-repeat; background-position:center top; }
+		.bxslider #sl_3 { background-image:url('/nData/banner/1_20250603133151.png'); background-repeat:no-repeat; background-position:center top; }
+     </style>
+     <script>
+		$(document).ready(function(){
+			$('.bxslider').bxSlider({
+				mode: 'horizontal',
+				auto:true,
+				pause:4000,
+				pager: true,
+				controls : false
+			});
+			$('.bxslider2').bxSlider({
+				mode: 'horizontal',
+				auto:true,
+				pause:3000,
+				pager: true,
+				controls : false
+			});
+		});
+     </script>
+     <div class="mainbox_wrap box">
+		<ul class="bxslider">
+			<a href="#" target="_self"><li id="sl_1"></li></a>
+			<a href="#" target="_self"><li id="sl_2"></li></a>
+			<a href="#" target="_self"><li id="sl_3"></li></a>
+		</ul>
+     </div>

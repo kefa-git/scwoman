@@ -1,0 +1,121 @@
+    .modal { 
+         position: fixed; 
+         left: 0; 
+         top: 0; 
+         width: 100%; 
+         height: 100%; 
+         visibility: hidden; 
+         transform: scale(1.1); 
+         transition: visibility 0s linear 0.25s, opacity 0.25s 0s, transform 0.25s; 
+     } 
+     .modal-content { 
+         position: absolute; 
+         top: 50%; 
+         left: 50%; 
+         transform: translate(-50%, -50%); 
+         background-color: #fcf6ba; 
+         /* padding: 1rem 1.5rem;  */
+         width: 250px; 
+         height: 250px; 
+         border-radius: 0.5rem; 
+         padding: 1rem 1.5rem; 
+		 border: 0.5px solid #FF9900;
+     } 
+     .close-button { 
+         float: right; 
+         width: 1.5rem; 
+         line-height: 1.5rem; 
+         text-align: center; 
+         cursor: pointer; 
+         border-radius: 0.25rem; 
+     } 
+     .close-button:hover { } 
+     .show-modal { 
+         opacity: 1; 
+         visibility: visible; 
+         transform: scale(1.0); 
+         transition: visibility 0s linear 0s, opacity 0.25s 0s, transform 0.25s; 
+     } 
+	 .notes {
+		 background-attachment: local;
+         background-image:linear-gradient(to right, #ebe381 10px, transparent 10px),linear-gradient(to left, #ebe381 10px, transparent 10px),repeating-linear-gradient(#ebe381, #ebe381 30px, #ccc 30px, #ccc 31px, #ebe381 31px);
+         line-height: 31px;
+         padding: 8px 10px;
+		 width: 90%;
+		 height:130px;
+		 vertical-align:top;
+     } 
+     #submit{ 
+         width: 49%; 
+         height: 38px; 
+         text-align: center; 
+         border: none; 
+         margin-top: 20px; 
+         cursor: pointer; 
+         background-color: #FF9900; 
+		 border: 0.5px solid #AC6700;
+     } 
+     #submit:hover{ 
+         color: #fff; 
+         background-color: #216282; 
+         opacity: 0.9; 
+     } 
+     #cancel { 
+         width: 49%; height: 38px; 
+         text-align: center; 
+         border: none; 
+         margin-top: 20px; 
+         cursor: pointer; 
+		 border: 0.5px solid #8D8D8D;
+     } 
+     #cancel:hover{ 
+         color: #fff; 
+         background-color: #216282; 
+         opacity: 0.9; 
+     }
+
+	/* 20180530 레이어 창 - 이미지 확대 */
+	.layerblack3 {display:none; position:fixed; _position:absolute; top:0; left:0; width:100%; height:100%; z-index:999;}
+	/* .layerblack3 .blackbg {position:absolute; top:0; left:0; width:100%; height:100%; background:#000; opacity:.5; filter:alpha(opacity=50);} */
+	.layerblack3 .layerpopup2 {display:block;}
+	.layerpopup2 {display:none; position: absolute; top: 50%; left: 50%; width: 300px; height: 250px; z-index: 999; }	
+	.bodycontent {text-align:center;}
+	.Layer_icon {width:78px;height:78px;margin-top:30px;}
+	.bodycontent p {line-height: 30px;}
+	.bodycontent h3 {line-height: 30px;font-size:18px;font-weight:bold;}
+	.navibackbg {} /* background:#F6F6F6; */
+	.paging {text-align:center; margin-top:23px;}
+	.paging a {display:inline-block; border:1px solid #cccccc; width:23px; height:23px; vertical-align:top;}
+	.paging span. .paging strong {display:inline-block; vertical-align:top;}
+	.paging span a {border:0; color:#4b4b4b; font-weight:700; line-height:25px; width:25px; height:25px; margin-right:6px;}
+	.paging span a:first-child {margin-left:6px;}
+	.paging span a.on, .paging span a:hover {background:#ff0000; color:#fff;}
+	.paging strong a {border-left:0;}
+	.paging strong a:first-child {border-left:1px solid #cccccc;}
+
+	.btnS2_4{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #8d8d8d;border-top: 1px solid #8d8d8d;border-right: 1px solid #515151;border-bottom: 1px solid #515151;padding:4px 10px 5px 10px;color: #FFFFFF;font-size:12px;background:#DFDFDF url(../img/btn_bg5.gif) center top repeat-x;cursor:pointer;}
+
+	.btnS2_5{font-family:"Nanum Gothic";text-align:center;border-left: 1px solid #FF6600;border-top: 1px solid #FF6600;border-right: 1px solid #FF6600;border-bottom: 1px solid #FF6600;padding:4px 10px 5px 10px;color: #FFFFFF;font-size:12px;background:#DFDFDF url(../img/btn_bg6.gif) center top repeat-x;cursor:pointer;}
+
+	.appHeader {
+	height: 66px;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	/* z-index: 9990; */
+	z-index: 8880;
+	background: #002050;
+	/* border-bottom: 1px solid #e5e9f2; */
+	color: #1b2c42;
+	}
+	.appHeader .pageTitle {
+	font-size: 18px;
+	font-weight: 500;
+	color: #FFFFFF;
+	text-align: center;
+	line-height: 1em;
+	}

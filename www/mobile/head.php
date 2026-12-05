@@ -16,9 +16,9 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 ?>
 
 <header id="hd">
-    <h1 id="hd_h1"><?php echo $g5['title'] ?></h1>
+    <!--h1 id="hd_h1"><?php echo $g5['title'] ?></h1>
 
-    <div class="to_content"><a href="#container">본문 바로가기</a></div>
+    <div class="to_content"><a href="#container">본문 바로가기</a></div-->
 
     <?php
     if(defined('_INDEX_')) { // index에서만 실행
@@ -27,9 +27,9 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
     <div id="hd_wrapper">
 
-        <div id="logo">
+        <!--div id="logo">
             <a href="<?php echo G5_URL ?>"><img src="<?php echo G5_IMG_URL ?>/m_logo.png" alt="<?php echo $config['cf_title']; ?>"></a>
-        </div>
+        </div-->
 
         <button type="button" id="gnb_open" class="hd_opener"><i class="fa fa-bars" aria-hidden="true"></i><span class="sound_only"> 메뉴열기</span></button>
 
@@ -187,7 +187,7 @@ include_once(G5_LIB_PATH.'/popular.lib.php');
 
     <div id="container">
     <?php if (!defined("_INDEX_")) { ?>
-    	<h2 id="container_title" class="top" title="<?php echo get_text($g5['title']); ?>">
+    	<!--h2 id="container_title" class="top" title="<?php echo get_text($g5['title']); ?>">
     		<a href="javascript:history.back();"><i class="fa fa-chevron-left" aria-hidden="true"></i><span class="sound_only">뒤로가기</span></a> <?php echo get_head_title($g5['title']); ?>
-    	</h2>
+    	</h2-->
     <?php }

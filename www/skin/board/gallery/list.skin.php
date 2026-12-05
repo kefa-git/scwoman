@@ -136,7 +136,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_skin_url.'/style.css">', 0
                             <?php // echo $list[$i]['icon_reply']; ?>
                             <!-- 갤러리 댓글기능 사용시 주석을 제거하세요. -->
                         
-                            <?php echo $list[$i]['subject'] ?>                      
+                            <?php echo cut_str($list[$i]['subject'], 13); ?>
                             <?php
                             // if ($list[$i]['file']['count']) { echo '<'.$list[$i]['file']['count'].'>'; }
                             if ($list[$i]['icon_new']) echo "<span class=\"new_icon\">N<span class=\"sound_only\">새글</span></span>";
@@ -147,7 +147,7 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_skin_url.'/style.css">', 0
                             ?>
                             <?php if ($list[$i]['comment_cnt']) { ?><span class="sound_only">댓글</span><span class="cnt_cmt"><?php echo $list[$i]['wr_comment']; ?></span><span class="sound_only">개</span><?php } ?>
                          </a>
-                         <span class="bo_cnt"><?php echo utf8_strcut(strip_tags($list[$i]['wr_content']), 68, '..'); ?></span>
+                         <!--span class="bo_cnt"><?php echo utf8_strcut(strip_tags($list[$i]['wr_content']), 68, '..'); ?></span-->
                     </div>
 
                     <div class="gall_info">
@@ -167,7 +167,9 @@ add_stylesheet('<link rel="stylesheet" href="'.$board_skin_url.'/style.css">', 0
     </ul>
     
     <!-- 페이지 -->
+    <div style="text-align: center;">
     <?php echo $write_pages; ?>
+    </div>s
     <!-- 페이지 -->
     
     <?php if ($list_href || $is_checkbox || $write_href) { ?>

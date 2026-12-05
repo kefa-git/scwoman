@@ -56,6 +56,7 @@ function get_paging($write_pages, $cur_page, $total_page, $url, $add="")
     }
 
     if ($str)
+       // return "<nav class=\"pg_wrap\"><span class=\"pg\">{$str}</span></nav>";
         return "<nav class=\"pg_wrap\"><span class=\"pg\">{$str}</span></nav>";
     else
         return "";
