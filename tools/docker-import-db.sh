@@ -16,7 +16,8 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LOG="$ROOT/docker/logs/import_$(date +%Y%m%d_%H%M%S).log"
 mkdir -p "$ROOT/docker/logs"
 log(){ printf '%s %s\n' "$(date '+%F %T')" "$*" | tee -a "$LOG"; }
-q(){ docker exec -i "$C" sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" --default-character-set=utf8 -N -B "$0" -e "$1"' "$DB" "$1"; }
+# [YMCA-UPGRADE] 2026-12-06 수정: -i 와 표준입력을 쓰면 행 수 대조 while 루프의 입력(exact_rows.tsv)을 먹어 1개만 비교됨 → -i 제거, </dev/null
+q(){ docker exec "$C" sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" --default-character-set=utf8 -N -B "$0" -e "$1"' "$DB" "$1" </dev/null; }
 
 [ -f "$B/sywoman_full.sql.gz" ] && [ -f "$B/exact_rows.tsv" ] || { log "FAIL 백업 파일 없음"; exit 1; }
 docker exec "$C" true 2>/dev/null || { log "FAIL 컨테이너 $C 가 실행 중이 아님 (docker compose up -d db)"; exit 1; }
