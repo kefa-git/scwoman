@@ -19,3 +19,5 @@ www/db_backup/
 www/mydb/
 www/board_bak/
 www/g5bak/
+# [YMCA-UPGRADE] 2026-12-06 A10: 로컬 Docker PHP 오류 로그
+docker/logs/

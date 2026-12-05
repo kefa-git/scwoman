@@ -1,0 +1,46 @@
+# [YMCA-UPGRADE] 2026-12-06 P2 A10 신규: 로컬 Docker 개발 환경 (PHP 8.4.27 + Apache 2.4 + MariaDB 10.11)
+# - 기준 DB: 신규 운영과 같은 MariaDB 10.11 (CLAUDE.md 1장·3장)
+# - 접속 값은 저장소 루트 .env (Git 제외)에서 읽는다. 예시: .env.example
+# - 포트는 127.0.0.1 에만 연결한다 (외부 접근 차단)
+# - 사용법: docs/setup/로컬Docker.md
+name: scwoman
+
+services:
+  web:
+    build: ./docker/web
+    image: scwoman-web:8.4.27
+    container_name: scwoman_web
+    depends_on:
+      - db
+    ports:
+      - "127.0.0.1:${WEB_PORT:-18080}:80"
+    environment:
+      G5_DB_HOST: db
+      G5_DB_NAME: ${DB_NAME:-sywoman}
+      G5_DB_USER: ${DB_USER:-sywoman}
+      G5_DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 .env 에 넣으세요}
+      G5_TOKEN_KEY: ${G5_TOKEN_KEY:-local-docker-key}
+    volumes:
+      - ./www:/var/www/html
+      # 운영 data/ 는 P0 백업에서 풀어 www/data 에 둔다 (Git 제외). dbconfig.php 만 로컬용으로 덮어쓴다
+      - ./docker/web/dbconfig.local.php:/var/www/html/data/dbconfig.php:ro
+      # 루트 .htaccess(국가 IP 제한)를 로컬에서만 끈다. 원본 파일은 수정하지 않는다
+      - ./docker/web/htaccess.local:/var/www/html/.htaccess:ro
+      - ./docker/logs/php:/var/log/php
+
+  db:
+    image: mariadb:10.11
+    container_name: scwoman_db
+    ports:
+      - "127.0.0.1:${DB_PORT:-13306}:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD 를 .env 에 넣으세요}
+      MARIADB_DATABASE: ${DB_NAME:-sywoman}
+      MARIADB_USER: ${DB_USER:-sywoman}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD 를 .env 에 넣으세요}
+    volumes:
+      - ./docker/db/my.cnf:/etc/mysql/conf.d/zz-ymca.cnf:ro
+      - scwoman_dbdata:/var/lib/mysql
+
+volumes:
+  scwoman_dbdata:
