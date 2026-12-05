@@ -281,7 +281,7 @@ function auth_check($auth, $attr, $return = false)
 
     $attr = strtolower($attr);
 
-    if (!strstr($auth, $attr)) {
+    if (strpos($auth, $attr) === false) {
         if ($attr == 'r') {
             $msg = '읽을 권한이 없습니다.';
             if ($return) {
@@ -312,6 +312,74 @@ function auth_check($auth, $attr, $return = false)
             }
         }
     }
+}
+
+// 게시판그룹 소유자 검사: 최고관리자가 아니면 DB에 저장된 그룹 관리자(gr_admin)가 현재 회원일 때만 참
+function admin_group_owner_check($gr_id)
+{
+    global $g5, $is_admin, $member;
+
+    if ($is_admin === 'super') {
+        return true;
+    }
+
+    if (!is_string($gr_id)) {
+        return false;
+    }
+
+    $gr_id = preg_replace('/[^a-z0-9_]/i', '', $gr_id);
+    $mb_id = isset($member['mb_id']) ? (string)$member['mb_id'] : '';
+    if ($gr_id === '' || $mb_id === '') {
+        return false;
+    }
+
+    $row = sql_fetch(" select gr_admin from {$g5['group_table']} where gr_id = '".sql_real_escape_string($gr_id)."' ");
+
+    return isset($row['gr_admin']) && (string)$row['gr_admin'] !== '' && (string)$row['gr_admin'] === $mb_id;
+}
+
+// 게시판 소유자 검사: DB에서 다시 조회한 게시판의 소속 그룹(gr_id)으로 그룹 소유자를 확인한다.
+function admin_board_owner_check($bo_table)
+{
+    global $g5, $is_admin;
+
+    if ($is_admin === 'super') {
+        return true;
+    }
+
+    if (!is_string($bo_table)) {
+        return false;
+    }
+
+    $bo_table = preg_replace('/[^a-z0-9_]/i', '', $bo_table);
+    if ($bo_table === '') {
+        return false;
+    }
+
+    $row = sql_fetch(" select gr_id from {$g5['board_table']} where bo_table = '".sql_real_escape_string($bo_table)."' ");
+    if (!isset($row['gr_id'])) {
+        return false;
+    }
+
+    return admin_group_owner_check((string)$row['gr_id']);
+}
+
+// 최고관리자가 아닐 때 게시판 UPDATE에 붙이는 소유 그룹 조건
+function admin_owned_board_group_sql($column = 'gr_id')
+{
+    global $g5, $is_admin, $member;
+
+    if ($is_admin === 'super') {
+        return '';
+    }
+
+    $column = preg_replace('/[^a-z0-9_\.]/i', '', $column);
+    $mb_id = isset($member['mb_id']) ? (string)$member['mb_id'] : '';
+    if ($mb_id === '') {
+        return ' and 0 ';
+    }
+
+    return " and {$column} in ( select gr_id from {$g5['group_table']} where gr_admin = '".sql_real_escape_string($mb_id)."' ) ";
 }
 
 
@@ -389,7 +457,7 @@ function order_select($fld, $sel = '')
 // 불법접근을 막도록 토큰을 생성하면서 토큰값을 리턴
 function get_admin_token()
 {
-    $token = md5(uniqid(rand(), true));
+    $token = get_random_token_string(16);
     set_session('ss_admin_token', $token);
 
     return $token;
@@ -476,6 +544,30 @@ function check_log_folder($log_path, $is_delete = true)
         } catch (Exception $e) {
         }
     }
+}
+
+// 회원 본인확인 식별값과 인증 이력만 정리한다. 호출부에서 관리자 권한을 검증한다.
+function admin_clear_member_certification($mb_id)
+{
+    global $g5;
+
+    $esc_mb_id = sql_real_escape_string($mb_id);
+    $history_table = isset($g5['member_cert_history_table']) ? $g5['member_cert_history_table'] : G5_TABLE_PREFIX.'member_cert_history';
+
+    // 일반 회원정보(이름·연락처)와 이메일 인증 상태는 유지한다.
+    if (!sql_query(" update {$g5['member_table']}
+                        set mb_certify = '', mb_adult = 0, mb_dupinfo = '', mb_birth = '', mb_sex = ''
+                      where mb_id = '{$esc_mb_id}' ", false)) {
+        return false;
+    }
+    if (!sql_query(" delete from {$history_table} where mb_id = '{$esc_mb_id}' ", false)) {
+        return false;
+    }
+    if (!sql_query(" delete from {$g5['cert_history_table']} where mb_id = '{$esc_mb_id}' ", false)) {
+        return false;
+    }
+
+    return true;
 }
 
 // POST로 넘어온 토큰과 세션에 저장된 토큰 비교
@@ -608,6 +700,110 @@ function admin_menu_find_by($call, $search_key)
     }
 
     return '';
+}
+
+function admin_menu_local_path($url)
+{
+    $url = (string) $url;
+
+    if (!$url) {
+        return '';
+    }
+
+    $url = preg_replace('/[?#].*$/', '', $url);
+
+    $maps = array(
+        G5_ADMIN_URL => G5_ADMIN_PATH,
+    );
+
+    if (defined('G5_SMS5_ADMIN_URL') && defined('G5_SMS5_ADMIN_PATH')) {
+        $maps[G5_SMS5_ADMIN_URL] = G5_SMS5_ADMIN_PATH;
+    }
+
+    foreach ($maps as $base_url => $base_path) {
+        if (strpos($url, $base_url) !== 0) {
+            continue;
+        }
+
+        $path = $base_path.substr($url, strlen($base_url));
+
+        if (substr($path, -1) === '/') {
+            $path .= 'index.php';
+        }
+
+        return $path;
+    }
+
+    return '';
+}
+
+function admin_menu_is_super_only($menu_item)
+{
+    static $cache = array();
+
+    $sub_menu = isset($menu_item[0]) ? (string) $menu_item[0] : '';
+    if (!$sub_menu) {
+        return false;
+    }
+
+    if (isset($cache[$sub_menu])) {
+        return $cache[$sub_menu];
+    }
+
+    // 향후 메뉴 정의에서 명시적으로 최고관리자 전용 표시가 필요할 때 사용한다.
+    if (isset($menu_item[4]) && $menu_item[4] === 'super') {
+        return $cache[$sub_menu] = true;
+    }
+
+    $path = admin_menu_local_path(isset($menu_item[2]) ? $menu_item[2] : '');
+    if (!$path || !is_readable($path)) {
+        return $cache[$sub_menu] = false;
+    }
+
+    $content = file_get_contents($path, false, null, 0, 12000);
+    if ($content === false) {
+        return $cache[$sub_menu] = false;
+    }
+
+    $pattern = '/if\s*\([^\)]*\$is_admin\s*(?:!==|!=)\s*[\'"]super[\'"][^\)]*\)\s*\{?[\s\S]{0,250}(?:alert|alert_close|die)\s*\([^\;]*(?:최고관리자만|최고관리자로)/u';
+
+    return $cache[$sub_menu] = (bool) preg_match($pattern, $content);
+}
+
+function admin_get_assignable_auth_menu()
+{
+    global $menu;
+
+    $assignable_auth_menu = array();
+
+    if (!isset($menu) || !is_array($menu)) {
+        return $assignable_auth_menu;
+    }
+
+    foreach ($menu as $menu_group) {
+        if (!is_array($menu_group)) {
+            continue;
+        }
+
+        for ($i=1; $i<count($menu_group); $i++) {
+            if (!isset($menu_group[$i]) || !is_array($menu_group[$i])) {
+                continue;
+            }
+
+            $sub_menu = isset($menu_group[$i][0]) ? $menu_group[$i][0] : '';
+            if (!$sub_menu || $sub_menu === '-' || substr($sub_menu, -3) === '000') {
+                continue;
+            }
+
+            if (admin_menu_is_super_only($menu_group[$i])) {
+                continue;
+            }
+
+            $assignable_auth_menu[$sub_menu] = isset($menu_group[$i][1]) ? $menu_group[$i][1] : '';
+        }
+    }
+
+    return $assignable_auth_menu;
 }
 
 // 접근 권한 검사

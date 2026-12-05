@@ -3,6 +3,8 @@ include_once('./_common.php');
 include_once(G5_SHOP_PATH.'/settle_naverpay.inc.php');
 include_once(G5_LIB_PATH.'/naverpay.lib.php');
 
+if (!(defined('G5_SHOP_USE_NAVERPAY') && G5_SHOP_USE_NAVERPAY)) return;
+
 $count = (isset($_POST['it_id']) && is_array($_POST['it_id'])) ? count($_POST['it_id']) : 0;
 
 if ($count < 1)
@@ -13,6 +15,8 @@ $item  = '';
 
 for($i=0; $i<$count; $i++) {
     $it_id = isset($_POST['it_id']) ? $_POST['it_id'][$i] : '';
+    
+    if (!preg_match('/^[a-zA-Z0-9_-]+$/', $it_id)) continue;
 
     // 상품정보
     $it = get_shop_item($it_id, true);
@@ -43,7 +47,9 @@ if($item) {
     $query .= $item;
 }
 
-$nc_sock = @fsockopen($req_addr, $req_port, $errno, $errstr);
+// 서버 인증서와 호스트명을 검증해 연결합니다(PHP 5.6 미만도 같은 옵션을 직접 지정).
+$nc_context = stream_context_create(g5_stream_tls_context_options($req_host));
+$nc_sock = @stream_socket_client($req_addr.':'.$req_port, $errno, $errstr, 30, STREAM_CLIENT_CONNECT, $nc_context);
 if ($nc_sock) {
     fwrite($nc_sock, $wish_req_url."\r\n" );
     fwrite($nc_sock, "Host: ".$req_host.":".$req_port."\r\n" );

@@ -12,12 +12,17 @@ $bo_table       = isset($_POST['bo_table']) ? substr(preg_replace('/[^a-z0-9_]/i
 $target_table   = isset($_POST['target_table']) ? trim($_POST['target_table']) : '';
 $target_subject = isset($_POST['target_subject']) ? trim($_POST['target_subject']) : '';
 
-$target_subject = strip_tags(clean_xss_attributes($target_subject));
+$target_subject = addslashes(strip_tags(clean_xss_attributes(stripslashes($target_subject))));
 
 $file_copy      = array();
 
 if (empty($bo_table)) {
     alert("원본 테이블 정보가 없습니다.");
+}
+
+// 최고관리자가 아니면 원본 게시판이 본인 그룹의 게시판이어야 한다(복사본은 원본 그룹에 만들어진다).
+if (!admin_board_owner_check($bo_table) || !isset($board['bo_table']) || $board['bo_table'] !== $bo_table) {
+    alert('게시판을 관리할 권한이 없습니다.');
 }
 
 if (!preg_match('/[A-Za-z0-9_]{1,20}/', $target_table)) {

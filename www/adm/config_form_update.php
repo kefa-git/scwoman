@@ -13,8 +13,8 @@ if ($is_admin != 'super') {
 $sql = " select * from {$g5['config_table']} limit 1";
 $ori_config = sql_fetch($sql);
 
-$cf_title = isset($_POST['cf_title']) ? strip_tags(clean_xss_attributes($_POST['cf_title'])) : '';
-$cf_admin = isset($_POST['cf_admin']) ? clean_xss_tags($_POST['cf_admin'], 1, 1) : '';
+$cf_title = isset($_POST['cf_title']) ? addslashes(strip_tags(clean_xss_attributes(stripslashes($_POST['cf_title'])))) : '';
+$cf_admin = isset($_POST['cf_admin']) ? safe_replace_regex($_POST['cf_admin']) : '';
 
 $mb = get_member($cf_admin);
 
@@ -23,6 +23,21 @@ if (!(isset($mb['mb_id']) && $mb['mb_id'])) {
 }
 
 check_admin_token();
+
+// 정책 전용 컬럼은 DB업그레이드로만 추가한다. 구형 관리자 폼의 저장은 기존 정책을 보존한다.
+$password_lost_policy_sql = '';
+if (isset($ori_config['cf_password_lost_policy']) && (isset($_POST['password_lost_policy']) || !empty($_POST['password_lost_policy_reset']))) {
+    require_once G5_LIB_PATH.'/abuse_rate.lib.php';
+    $policy = !empty($_POST['password_lost_policy_reset']) ? g5_password_lost_rate_defaults() : $_POST['password_lost_policy'];
+    if (!g5_password_lost_policy_valid($policy) || (int)$policy['recipient']['burst'] !== 1) {
+        alert('비밀번호 찾기 회복 간격은 1~86400초, 연속 허용량은 1~10000회로 입력해 주세요. 수신자 연속 허용량은 1회입니다.');
+    }
+    $normalized_policy = array();
+    foreach (g5_password_lost_rate_defaults() as $kind=>$defaults) {
+        $normalized_policy[$kind] = array('interval'=>(int)$policy[$kind]['interval'], 'burst'=>(int)$policy[$kind]['burst']);
+    }
+    $password_lost_policy_sql = ", cf_password_lost_policy = '".sql_real_escape_string(json_encode($normalized_policy))."'";
+}
 
 $cf_social_servicelist = !empty($_POST['cf_social_servicelist']) ? implode(',', $_POST['cf_social_servicelist']) : '';
 
@@ -56,6 +71,7 @@ if (isset($_POST['cf_intercept_ip']) && $_POST['cf_intercept_ip']) {
 
 $check_keys = array(
     'cf_use_email_certify' => 'int',
+    'cf_email_certify_minutes' => 'int',
     'cf_use_homepage' => 'int',
     'cf_req_homepage' => 'int',
     'cf_use_tel' => 'int',
@@ -141,6 +157,7 @@ $check_keys = array(
     'cf_visit' => 'char',
     'cf_stipulation' => 'text',
     'cf_privacy' => 'text',
+    'cf_use_promotion' => 'int',
     'cf_open_modify' => 'int',
     'cf_memo_send_point' => 'int',
     'cf_mobile_new_skin' => 'char',
@@ -172,10 +189,12 @@ foreach ($check_keys as $k => $v) {
         if (in_array($k, array('cf_analytics', 'cf_add_meta', 'cf_add_script', 'cf_stipulation', 'cf_privacy'))) {
             $_POST[$k] = isset($_POST[$k]) ? $_POST[$k] : '';
         } else {
-            $_POST[$k] = isset($_POST[$k]) ? strip_tags(clean_xss_attributes($_POST[$k])) : '';
+            $_POST[$k] = isset($_POST[$k]) ? addslashes(strip_tags(clean_xss_attributes(stripslashes($_POST[$k])))) : '';
         }
     }
 }
+
+$_POST['cf_email_certify_minutes'] = max(0, $_POST['cf_email_certify_minutes']);
 
 // 본인확인을 사용할 경우 아이핀, 휴대폰인증 중 하나는 선택되어야 함
 if ($_POST['cf_cert_use'] && !$_POST['cf_cert_ipin'] && !$_POST['cf_cert_hp'] && !$_POST['cf_cert_simple']) {
@@ -216,7 +235,7 @@ if ($check_captcha) {
 }
 
 $sql = " update {$g5['config_table']}
-            set cf_title = '{$cf_title}',
+            set cf_title = '{$cf_title}' {$password_lost_policy_sql},
                 cf_admin = '{$cf_admin}',
                 cf_admin_email = '{$_POST['cf_admin_email']}',
                 cf_admin_email_name = '{$_POST['cf_admin_email_name']}',
@@ -225,6 +244,7 @@ $sql = " update {$g5['config_table']}
                 cf_point_term = '{$_POST['cf_point_term']}',
                 cf_use_copy_log = '{$_POST['cf_use_copy_log']}',
                 cf_use_email_certify = '{$_POST['cf_use_email_certify']}',
+                cf_email_certify_minutes = '{$_POST['cf_email_certify_minutes']}',
                 cf_login_point = '{$_POST['cf_login_point']}',
                 cf_cut_name = '{$_POST['cf_cut_name']}',
                 cf_nick_modify = '{$_POST['cf_nick_modify']}',
@@ -300,6 +320,7 @@ $sql = " update {$g5['config_table']}
                 cf_mobile_page_rows = '{$_POST['cf_mobile_page_rows']}',
                 cf_stipulation = '{$_POST['cf_stipulation']}',
                 cf_privacy = '{$_POST['cf_privacy']}',
+                cf_use_promotion = '{$_POST['cf_use_promotion']}',
                 cf_open_modify = '{$_POST['cf_open_modify']}',
                 cf_memo_send_point = '{$_POST['cf_memo_send_point']}',
                 cf_mobile_new_skin = '{$_POST['cf_mobile_new_skin']}',
