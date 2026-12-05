@@ -3,6 +3,9 @@ define('G5_CAPTCHA', true);
 include_once('./_common.php');
 include_once(G5_CAPTCHA_PATH.'/captcha.lib.php');
 
+$comment_parent = get_write($write_table, $wr_id);
+g5_require_board_read($board, $comment_parent);
+
 // 토큰체크
 $comment_token = trim(get_session('ss_comment_token'));
 set_session('ss_comment_token', '');
@@ -16,8 +19,9 @@ if (substr_count($wr_content, "&#") > 50) {
 }
 
 $w = isset($_POST['w']) ? clean_xss_tags($_POST['w']) : '';
-$wr_name  = isset($_POST['wr_name']) ? clean_xss_tags(trim($_POST['wr_name'])) : '';
-$wr_secret = isset($_POST['wr_secret']) ? clean_xss_tags($_POST['wr_secret']) : '';
+$wr_name  = isset($_POST['wr_name']) ? addslashes(clean_xss_tags(stripslashes(trim($_POST['wr_name'])))) : '';
+$wr_name  = preg_replace("#[\\\]+$#", "", $wr_name);
+$wr_secret = isset($_POST['wr_secret']) ? addslashes(clean_xss_tags(stripslashes($_POST['wr_secret']))) : '';
 $wr_email = $wr_subject = '';
 $reply_array = array();
 
@@ -31,9 +35,9 @@ $wr_7 = isset($_POST['wr_7']) ? $_POST['wr_7'] : '';
 $wr_8 = isset($_POST['wr_8']) ? $_POST['wr_8'] : '';
 $wr_9 = isset($_POST['wr_9']) ? $_POST['wr_9'] : '';
 $wr_10 = isset($_POST['wr_10']) ? $_POST['wr_10'] : '';
-$wr_facebook_user = isset($_POST['wr_facebook_user']) ? clean_xss_tags($_POST['wr_facebook_user'], 1, 1) : '';
-$wr_twitter_user = isset($_POST['wr_twitter_user']) ? clean_xss_tags($_POST['wr_twitter_user'], 1, 1) : '';
-$wr_homepage = isset($_POST['wr_homepage']) ? clean_xss_tags($_POST['wr_homepage'], 1, 1) : '';
+$wr_facebook_user = isset($_POST['wr_facebook_user']) ? addslashes(clean_xss_tags(stripslashes($_POST['wr_facebook_user']), 1, 1)) : '';
+$wr_twitter_user = isset($_POST['wr_twitter_user']) ? addslashes(clean_xss_tags(stripslashes($_POST['wr_twitter_user']), 1, 1)) : '';
+$wr_homepage = isset($_POST['wr_homepage']) ? addslashes(clean_xss_tags(stripslashes($_POST['wr_homepage']), 1, 1)) : '';
 
 if (!empty($_POST['wr_email']))
     $wr_email = get_email_address(trim($_POST['wr_email']));
@@ -103,7 +107,7 @@ if ($w == 'c') // 댓글 입력
     if ($comment_id)
     {
         $reply_array = get_write($write_table, $comment_id, true);
-        if (!$reply_array['wr_id'])
+        if (empty($reply_array['wr_id']) || empty($reply_array['wr_is_comment']))
             alert('답변할 댓글이 없습니다.\\n\\n답변하는 동안 댓글이 삭제되었을 수 있습니다.');
 
         if($wr['wr_parent'] != $reply_array['wr_parent'])
@@ -255,7 +259,8 @@ if ($w == 'c') // 댓글 입력
         // 중복된 메일 주소는 제거
         $unique_email = array_unique($array_email);
         $unique_email = array_values($unique_email);
-        for ($i=0; $i<count($unique_email); $i++) {
+        $unique_email_cnt = count($unique_email);
+        for ($i=0; $i<$unique_email_cnt; $i++) {
             mailer($wr_name, $wr_email, $unique_email[$i], $subject, $content, 1);
         }
     }
@@ -272,9 +277,12 @@ if ($w == 'c') // 댓글 입력
 }
 else if ($w == 'cu') // 댓글 수정
 {
-    $sql = " select mb_id, wr_password, wr_comment, wr_comment_reply from $write_table
+    $sql = " select mb_id, wr_password, wr_comment, wr_comment_reply, wr_is_comment, wr_parent from $write_table
                 where wr_id = '$comment_id' ";
     $comment = $reply_array = sql_fetch($sql);
+    if (empty($comment['wr_is_comment']) || (int)$comment['wr_parent'] !== (int)$wr_id) {
+        alert('댓글 대상이 올바르지 않습니다.');
+    }
     $tmp_comment = $reply_array['wr_comment'];
 
     $len = strlen($reply_array['wr_comment_reply']);

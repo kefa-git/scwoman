@@ -6,10 +6,26 @@ auth_check_menu($auth, $sub_menu, "w");
 
 $ca_include_head = isset($_POST['ca_include_head']) ? trim($_POST['ca_include_head']) : '';
 $ca_include_tail = isset($_POST['ca_include_tail']) ? trim($_POST['ca_include_tail']) : '';
+// 저장·검증 전에 경로를 먼저 정규화하여, 검증 이후 경로가 달라지지 않도록 한다.
+if( function_exists('filter_input_include_path') ){
+    $ca_include_head = filter_input_include_path($ca_include_head);
+    $ca_include_tail = filter_input_include_path($ca_include_tail);
+}
 $ca_id = isset($_REQUEST['ca_id']) ? preg_replace('/[^0-9a-z]/i', '', $_REQUEST['ca_id']) : '';
 
 if( ! $ca_id ){
     alert('', G5_SHOP_URL);
+}
+
+// 최고관리자가 아니면 수정은 대상 분류, 하위 분류 추가는 부모 분류를 본인이 관리할 때만 허용한다.
+if ($is_admin != 'super') {
+    if ($w == 'u') {
+        if (!shop_admin_category_owner_check($ca_id))
+            alert('분류를 관리할 권한이 없습니다.');
+    } else if ($w == '') {
+        if (strlen($ca_id) <= 2 || !shop_admin_category_owner_check(substr($ca_id, 0, -2)))
+            alert('분류를 관리할 권한이 없습니다.');
+    }
 }
 
 if ($file = $ca_include_head) {
@@ -75,9 +91,14 @@ foreach( $check_str_keys as $key=>$val ){
     if( $val === 'int' ){
         $value = isset($_POST[$key]) ? (int) $_POST[$key] : 0;
     } else {
-        $value = isset($_POST[$key]) ? clean_xss_tags($_POST[$key], 1, 1) : '';
+        $value = isset($_POST[$key]) ? addslashes(clean_xss_tags(stripslashes($_POST[$key]), 1, 1)) : '';
     }
     $$key = $_POST[$key] = $value;
+}
+
+// 관리 회원 지정은 최고관리자만 한다. 위임 관리자의 요청 값은 무시하고 본인으로 둔다(소유자는 위에서 확인).
+if ($is_admin != 'super') {
+    $ca_mb_id = $_POST['ca_mb_id'] = addslashes($member['mb_id']);
 }
 
 $ca_head_html = isset($_POST['ca_head_html']) ? $_POST['ca_head_html'] : '';
@@ -93,17 +114,20 @@ if(!is_include_path_check($ca_include_tail, 1)) {
     alert('하단 파일 경로에 포함시킬수 없는 문자열이 있습니다.');
 }
 
+if($ca_include_head && function_exists('is_content_include_allowed') && !is_content_include_allowed($ca_include_head)) {
+    alert('상단 파일 경로로 사용할 수 없는 위치입니다.');
+}
+
+if($ca_include_tail && function_exists('is_content_include_allowed') && !is_content_include_allowed($ca_include_tail)) {
+    alert('하단 파일 경로로 사용할 수 없는 위치입니다.');
+}
+
 $check_keys = array('ca_skin_dir', 'ca_mobile_skin_dir', 'ca_skin', 'ca_mobile_skin'); 
 
 foreach( $check_keys as $key ){
     if( isset($$key) && preg_match('#\.+(\/|\\\)#', $$key) ){
         alert('스킨명 또는 경로에 포함시킬수 없는 문자열이 있습니다.');
     }
-}
-
-if( function_exists('filter_input_include_path') ){
-    $ca_include_head = filter_input_include_path($ca_include_head);
-    $ca_include_tail = filter_input_include_path($ca_include_tail);
 }
 
 if ($w == "u" || $w == "d")
@@ -123,7 +147,7 @@ if ($w == "" || $w == "u")
         $sql = " select mb_id from {$g5['member_table']} where mb_id = '$ca_mb_id' ";
         $row = sql_fetch($sql);
         if (!$row['mb_id'])
-            alert("\'$ca_mb_id\' 은(는) 존재하는 회원아이디가 아닙니다.");
+            alert("'$ca_mb_id' 은(는) 존재하는 회원아이디가 아닙니다.");
     }
 }
 
@@ -201,6 +225,8 @@ else if ($w == "u")
                 set ca_name = '$ca_name',
                     $sql_common
               where ca_id = '$ca_id' ";
+    if ($is_admin != 'super')
+        $sql .= " and ca_mb_id = '".sql_real_escape_string($member['mb_id'])."' ";
     sql_query($sql);
 
     // 하위분류를 똑같은 설정으로 반영

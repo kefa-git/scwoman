@@ -22,7 +22,7 @@ if ($stx) {
 
     $g5_search['tables'] = Array();
     $g5_search['read_level'] = Array();
-    $sql = " select gr_id, bo_table, bo_read_level from {$g5['board_table']} where bo_use_search = 1 and bo_list_level <= '{$member['mb_level']}' ";
+    $sql = " select * from {$g5['board_table']} where bo_use_search = 1 and bo_list_level <= '{$member['mb_level']}' ";
     if ($gr_id)
         $sql .= " and gr_id = '{$gr_id}' ";
     $onetable = isset($onetable) ? preg_replace('/[^a-z0-9_]/i', '', $onetable) : '';
@@ -32,6 +32,7 @@ if ($stx) {
     $result = sql_query($sql);
     for ($i=0; $row=sql_fetch_array($result); $i++)
     {
+        if (!g5_board_visible($row, true)) continue;
         if ($is_admin != 'super')
         {
             // 그룹접근 사용에 대한 검색 차단
@@ -71,8 +72,13 @@ if ($stx) {
     // 검색필드를 구분자로 나눈다. 여기서는 +
     $field = explode('||', trim($sfl));
 
+    // 비밀글 제외 조건. 게시판 테이블 이름은 아래에서 게시판마다 바꿔 넣는다. (KVE-2026-3438)
+    $secret_sql = g5_search_secret_sql('__G5_SEARCH_WRITE_TABLE__');
+
     $str = '(';
-    for ($i=0; $i<count($s); $i++) {
+    $s_cnt = count($s);
+    $field_cnt = count($field);
+    for ($i=0; $i<$s_cnt; $i++) {
         if (trim($s[$i]) == '') continue;
 
         $search_str = $s[$i];
@@ -85,7 +91,7 @@ if ($stx) {
 
         $op2 = '';
         // 필드의 수만큼 다중 필드 검색 가능 (필드1+필드2...)
-        for ($k=0; $k<count($field); $k++) {
+        for ($k=0; $k<$field_cnt; $k++) {
             $str .= $op2;
             switch ($field[$k]) {
                 case 'mb_id' :
@@ -95,9 +101,13 @@ if ($stx) {
                 case 'wr_subject' :
                 case 'wr_content' :
                     if (preg_match("/[a-zA-Z]/", $search_str))
-                        $str .= "INSTR(LOWER({$field[$k]}), LOWER('{$search_str}'))";
+                        $cond = "INSTR(LOWER({$field[$k]}), LOWER('{$search_str}'))";
                     else
-                        $str .= "INSTR({$field[$k]}, '{$search_str}')";
+                        $cond = "INSTR({$field[$k]}, '{$search_str}')";
+                    // 본문 검색은 비밀글과 비밀 원글의 댓글을 뺀다. 게시판마다 테이블이 달라 자리표시자를 쓴다. (KVE-2026-3438)
+                    if ($field[$k] === 'wr_content' && $secret_sql !== '')
+                        $cond = "({$cond} AND {$secret_sql})";
+                    $str .= $cond;
                     break;
                 default :
                     $str .= "1=0"; // 항상 거짓
@@ -119,10 +129,11 @@ if ($stx) {
     $time1 = get_microtime();
 
     $total_count = 0;
-    for ($i=0; $i<count($g5_search['tables']); $i++) {
+    $tables_cnt = count($g5_search['tables']);
+    for ($i=0; $i<$tables_cnt; $i++) {
         $tmp_write_table   = $g5['write_prefix'] . $g5_search['tables'][$i];
 
-        $sql = " select wr_id from {$tmp_write_table} where {$sql_search} ";
+        $sql = " select wr_id from {$tmp_write_table} where ".str_replace('__G5_SEARCH_WRITE_TABLE__', $tmp_write_table, $sql_search)." ";
         $result = sql_query($sql, false);
         $row['cnt'] = @sql_num_rows($result);
 
@@ -148,7 +159,8 @@ if ($stx) {
     if ($page < 1) { $page = 1; } // 페이지가 없으면 첫 페이지 (1 페이지)
     $from_record = ($page - 1) * $rows; // 시작 열을 구함
 
-    for ($i=0; $i<count($search_table); $i++) {
+    $search_table_cnt = count($search_table);
+    for ($i=0; $i<$search_table_cnt; $i++) {
         if ($from_record < $search_table_count[$i]) {
             $table_index = $i;
             $from_record = $from_record - ($i > 0 ? $search_table_count[$i-1] : 0);
@@ -167,7 +179,7 @@ if ($stx) {
 
         $tmp_write_table = $g5['write_prefix'] . $search_table[$idx];
 
-        $sql = " select * from {$tmp_write_table} where {$sql_search} order by wr_id desc limit {$from_record}, {$rows} ";
+        $sql = " select * from {$tmp_write_table} where ".str_replace('__G5_SEARCH_WRITE_TABLE__', $tmp_write_table, $sql_search)." order by wr_id desc limit {$from_record}, {$rows} ";
         $result = sql_query($sql);
         for ($i=0; $row=sql_fetch_array($result); $i++) {
             // 검색어까지 링크되면 게시판 부하가 일어남
@@ -183,11 +195,11 @@ if ($stx) {
             }
 
             // 비밀글은 검색 불가
-            if (strstr($row['wr_option'].(isset($row2['wr_option']) ? $row2['wr_option'] : ''), 'secret'))
+            if (strpos($row['wr_option'].(isset($row2['wr_option']) ? $row2['wr_option'] : ''), 'secret') !== false)
                 $row['wr_content'] = '[비밀글 입니다.]';
 
             $subject = get_text($row['wr_subject']);
-            if (strstr($sfl, 'wr_subject'))
+            if (strpos($sfl, 'wr_subject') !== false)
                 $subject = search_font($stx, $subject);
 
             if ($read_level[$idx] <= $member['mb_level'])
@@ -199,7 +211,7 @@ if ($stx) {
                 $content = str_replace('&nbsp;', '', $content);
                 $content = cut_str($content, 300, "…");
 
-                if (strstr($sfl, 'wr_content'))
+                if (strpos($sfl, 'wr_content') !== false)
                     $content = search_font($stx, $content);
             }
             else

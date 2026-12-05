@@ -5,14 +5,12 @@ include_once(G5_LIB_PATH.'/register.lib.php');
 
 run_event('register_form_before');
 
-// 불법접근을 막도록 토큰생성
-$token = md5(uniqid(rand(), true));
-set_session("ss_token", $token);
 set_session("ss_cert_no",   "");
 set_session("ss_cert_hash", "");
 set_session("ss_cert_type", "");
 
 $is_social_login_modify = false;
+$member_update_token = ''; // 요청 변수로 채워지지 않도록 먼저 비운다. (KVE-2026-3252)
 
 if( isset($_REQUEST['provider']) && $_REQUEST['provider']  && function_exists('social_nonce_is_valid') ){   //모바일로 소셜 연결을 했다면
     if( social_nonce_is_valid(get_session("social_link_token"), $provider) ){  //토큰값이 유효한지 체크
@@ -96,7 +94,18 @@ if ($w == "") {
 
         if (!$pass_check)
             alert('비밀번호가 틀립니다.');
+
+        // 이번 요청에서 현재 비밀번호를 확인한 경우에만 비밀번호·이메일 변경용 재확인 증표를 남긴다. (KVE-2026-3252)
+        // 수정 후 되돌아온 요청(is_update)은 저장된 해시 비교이므로 증표를 새로 만들지 않는다.
+        if (!(isset($_POST['is_update']) && $_POST['is_update']))
+            g5_set_member_reconfirm($member['mb_id']);
+    } else if ($is_social_login_modify) {
+        // 소셜 회원은 소셜 재인증 후 발급된 social_link_token이 유효할 때 증표를 남긴다. (KVE-2026-3252)
+        g5_set_member_reconfirm($member['mb_id']);
     }
+
+    // 회원정보 수정 처리기에서 한 번만 쓰는 회원별 토큰 (KVE-2026-3252)
+    $member_update_token = g5_get_form_token('member_update', $member['mb_id']);
 
     $g5['title'] = '회원 정보 수정';
 
@@ -149,6 +158,15 @@ $hp_readonly = (($config['cf_cert_use'] && $config['cf_cert_req']) && ($config['
 
 $agree  = isset($_REQUEST['agree']) ? preg_replace('#[^0-9]#', '', $_REQUEST['agree']) : '';
 $agree2 = isset($_REQUEST['agree2']) ? preg_replace('#[^0-9]#', '', $_REQUEST['agree2']) : '';
+
+$member['mb_marketing_agree']  = isset($member['mb_marketing_agree']) ? $member['mb_marketing_agree'] : 0;
+$member['mb_marketing_date']   = isset($member['mb_marketing_date']) ? $member['mb_marketing_date'] : '0000-00-00 00:00:00';
+$member['mb_thirdparty_agree'] = isset($member['mb_thirdparty_agree']) ? $member['mb_thirdparty_agree'] : 0;
+$member['mb_thirdparty_date']  = isset($member['mb_thirdparty_date']) ? $member['mb_thirdparty_date'] : '0000-00-00 00:00:00';
+$member['mb_mailling']         = isset($member['mb_mailling']) ? $member['mb_mailling'] : 0;
+$member['mb_mailling_date']    = isset($member['mb_mailling_date']) ? $member['mb_mailling_date'] : '0000-00-00 00:00:00';
+$member['mb_sms']              = isset($member['mb_sms']) ? $member['mb_sms'] : 0;
+$member['mb_sms_date']         = isset($member['mb_sms_date']) ? $member['mb_sms_date'] : '0000-00-00 00:00:00';
 
 // add_javascript('js 구문', 출력순서); 숫자가 작을 수록 먼저 출력됨
 if ($config['cf_use_addr'])
