@@ -1,0 +1,84 @@
+# push 된 커밋에서 단계 접두어([P0]~[P8])가 바뀌면
+#   1) '단계전환' 라벨 이슈 생성 (담당자: 저장소 소유자 → GitHub 앱 알림)
+#   2) 휴대폰 알림 (ntfy, Secret NTFY_TOPIC 이 있을 때만)
+# 알림·이슈에는 커밋 제목과 단계만 넣는다 (계정·서버 정보 금지, CLAUDE.md 9.5).
+name: phase-notify
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: phase-notify-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: 단계 전환 찾기
+        id: detect
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -u
+          if [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # 새 브랜치: 다른 원격 브랜치에 없는 커밋만 본다
+            others=$(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -vx "refs/remotes/origin/$BRANCH" | grep -v '/HEAD$' || true)
+            if [ -n "$others" ]; then
+              bash tools/phase-detect.sh "$AFTER" --not $others > transitions.tsv
+            else
+              bash tools/phase-detect.sh "$AFTER" > transitions.tsv
+            fi
+          else
+            bash tools/phase-detect.sh "$BEFORE..$AFTER" > transitions.tsv
+          fi
+          echo "count=$(grep -c . transitions.tsv || true)" >> "$GITHUB_OUTPUT"
+          cat transitions.tsv
+
+      - name: 이슈 생성과 알림
+        if: steps.detect.outputs.count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          OWNER: ${{ github.repository_owner }}
+          BRANCH: ${{ github.ref_name }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          set -u
+          . tools/lib.sh
+          while IFS=$'\t' read -r sha prev cur; do
+            subject=$(git log -1 --format=%s "$sha")
+            short=$(git rev-parse --short "$sha")
+            {
+              echo "## 단계 전환: $prev → $cur"
+              echo
+              echo "| 항목 | 값 |"
+              echo "|---|---|"
+              echo "| 브랜치 | \`$BRANCH\` |"
+              echo "| 커밋 | $REPO_URL/commit/$sha |"
+              echo "| 제목 | $subject |"
+              echo
+              echo "이전 단계의 완료 보고 이슈가 닫혔는지 확인하세요 (CLAUDE.md 9.1)."
+            } > body.md
+            ms=$(milestone_title "$cur")
+            args=(--title "[$cur] 단계 전환 — $prev → $cur ($short)" --label 단계전환 --assignee "$OWNER" --body-file body.md)
+            [ -n "$ms" ] && args+=(--milestone "$ms")
+            url=$(gh issue create "${args[@]}") || { echo "이슈 생성 실패"; url=""; }
+            echo "이슈: $url"
+            if [ -n "${NTFY_TOPIC:-}" ]; then
+              jq -n --arg t "$NTFY_TOPIC" --arg ti "[$cur] 단계 전환" --arg m "$prev → $cur: $subject" --arg c "$url" \
+                '{topic:$t, title:$ti, message:$m, priority:4, tags:["arrows_counterclockwise"]} + (if $c != "" then {click:$c} else {} end)' \
+                | curl -s -m 10 -H 'Content-Type: application/json' -d @- https://ntfy.sh > /dev/null || echo "ntfy 전송 실패"
+            fi
+          done < transitions.tsv

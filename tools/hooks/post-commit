@@ -1,0 +1,13 @@
+#!/bin/bash
+# 로컬 커밋에서 단계 접두어가 바뀌면 Mac 알림 (push 전 즉시 확인용)
+# 예: 직전 단계 커밋 [P3] → 이번 커밋 [P4]
+
+ROOT="$(git rev-parse --show-toplevel)"
+CUR="$(git log -1 --format=%s | grep -oE '^\[P[0-9]\]')"
+[ -z "$CUR" ] && exit 0
+PREV="$(git log -n 200 --skip=1 --format=%s | grep -m1 -oE '^\[P[0-9]\]')"
+
+if [ "$CUR" != "$PREV" ]; then
+  "$ROOT/tools/notify.sh" -l "단계 전환 ${PREV:-시작} → $CUR" "$(git log -1 --format=%s)" >/dev/null
+fi
+exit 0
